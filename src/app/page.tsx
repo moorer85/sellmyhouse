@@ -2,6 +2,7 @@ import {
   Banknote,
   CheckCircle2,
   ClipboardList,
+  Download,
   FileText,
   Hammer,
   Home,
@@ -9,6 +10,7 @@ import {
   Plus,
   Save,
   Trash2,
+  Upload,
   Users,
 } from "lucide-react";
 import {
@@ -29,7 +31,7 @@ import {
   updateShowing,
   updateTask,
 } from "@/app/actions";
-import { dollarsFromCents, formatCurrency, formatDate, formatDateTime } from "@/lib/format";
+import { dollarsFromCents, formatCurrency, formatDate, formatDateTime, formatFileSize } from "@/lib/format";
 import { getPrisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -148,6 +150,23 @@ function TextArea({
     <label className={labelClass()}>
       {label}
       <textarea className={`${inputClass()} min-h-24 resize-y`} name={name} defaultValue={defaultValue} />
+    </label>
+  );
+}
+
+function FileInput({ label, name }: { label: string; name: string }) {
+  return (
+    <label className={labelClass()}>
+      {label}
+      <span className="flex min-h-10 w-full items-center gap-2 rounded-md border border-dashed border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-600 transition focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-100">
+        <Upload size={16} aria-hidden="true" />
+        <input
+          className="w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-emerald-800 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white"
+          name={name}
+          type="file"
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.rtf,.jpg,.jpeg,.png,.webp"
+        />
+      </span>
     </label>
   );
 }
@@ -441,7 +460,8 @@ export default async function HomePage() {
           <CreatePanel title="Add Document" action={createDocument}>
             <Field label="Name" name="name" required />
             <SelectField label="Category" name="category" options={documentCategories} defaultValue="Disclosure" />
-            <Field label="File reference" name="fileRef" />
+            <FileInput label="Upload file" name="file" />
+            <Field label="External reference" name="fileRef" />
             <TextArea label="Notes" name="notes" />
           </CreatePanel>
           <RecordGrid>
@@ -449,11 +469,33 @@ export default async function HomePage() {
               <article key={doc.id} className="rounded-md border border-zinc-200 bg-white p-4">
                 <p className="font-semibold text-zinc-950">{doc.name}</p>
                 <p className="text-sm text-zinc-500">{doc.category}</p>
-                <p className="mt-2 break-words font-mono text-xs text-zinc-600">{doc.fileRef || "No file reference"}</p>
+                <div className="mt-3 rounded-md border border-zinc-200 bg-stone-50 p-3">
+                  {doc.fileRef ? (
+                    <a
+                      href={doc.fileRef}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"
+                    >
+                      <Download size={16} aria-hidden="true" />
+                      {doc.fileName || "Open document"}
+                    </a>
+                  ) : (
+                    <p className="text-sm font-medium text-zinc-600">No file uploaded</p>
+                  )}
+                  <p className="mt-1 break-words font-mono text-xs text-zinc-500">{doc.fileRef || "No file reference"}</p>
+                  {doc.fileSize > 0 && (
+                    <p className="mt-1 text-xs text-zinc-500">
+                      {formatFileSize(doc.fileSize)}
+                      {doc.mimeType ? ` · ${doc.mimeType}` : ""}
+                    </p>
+                  )}
+                </div>
                 <EditableForm action={updateDocument} deleteAction={deleteDocument} id={doc.id}>
                   <Field label="Name" name="name" defaultValue={doc.name} required />
                   <SelectField label="Category" name="category" options={documentCategories} defaultValue={doc.category} />
-                  <Field label="File reference" name="fileRef" defaultValue={doc.fileRef} />
+                  <FileInput label="Replace uploaded file" name="file" />
+                  <Field label="External reference" name="fileRef" defaultValue={doc.fileRef} />
                   <TextArea label="Notes" name="notes" defaultValue={doc.notes} />
                 </EditableForm>
               </article>

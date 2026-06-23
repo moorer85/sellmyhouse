@@ -77,6 +77,9 @@ model Document {
   name        String
   category    String
   fileRef     String   @default("")
+  fileName    String   @default("")
+  mimeType    String   @default("")
+  fileSize    Int      @default(0)
   notes       String   @default("")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

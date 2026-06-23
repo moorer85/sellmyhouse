@@ -34,6 +34,8 @@ dev-server*.log
 # local database
 /prisma/dev.db
 /prisma/dev.db-journal
+/public/uploads/documents/*
+!/public/uploads/documents/.gitkeep
 
 # env files (can opt-in for committing if needed)
 .env*
@@ -45,3 +47,5 @@ dev-server*.log
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel

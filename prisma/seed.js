@@ -124,17 +124,23 @@ async function main() {
         name: "Seller disclosure worksheet",
         category: "Disclosure",
         fileRef: "local-folder/seller-disclosure.pdf",
+        fileName: "seller-disclosure.pdf",
+        mimeType: "application/pdf",
         notes: "Ready for final agent review.",
       },
       {
         name: "HVAC service receipt",
         category: "Receipts",
         fileRef: "local-folder/hvac-service.pdf",
+        fileName: "hvac-service.pdf",
+        mimeType: "application/pdf",
       },
       {
         name: "HOA rules and fees",
         category: "HOA",
         fileRef: "local-folder/hoa-package.pdf",
+        fileName: "hoa-package.pdf",
+        mimeType: "application/pdf",
       },
     ],
   });

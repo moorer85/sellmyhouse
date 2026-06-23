@@ -12,6 +12,7 @@ import {
   requiredString,
 } from "@/lib/forms";
 import { getPrisma } from "@/lib/prisma";
+import { deleteStoredDocument, storeDocumentUpload } from "@/lib/uploads";
 
 const priorities = new Set(["low", "medium", "high"]);
 const offerStatuses = new Set([
@@ -224,11 +225,15 @@ export async function deleteOffer(formData: FormData) {
 }
 
 export async function createDocument(formData: FormData) {
+  const uploadedFile = await storeDocumentUpload(formData.get("file"));
   const document = await getPrisma().document.create({
     data: {
       name: requiredString(formData, "name"),
       category: requiredString(formData, "category"),
-      fileRef: optionalString(formData, "fileRef"),
+      fileRef: uploadedFile?.fileRef ?? optionalString(formData, "fileRef"),
+      fileName: uploadedFile?.fileName ?? "",
+      mimeType: uploadedFile?.mimeType ?? "",
+      fileSize: uploadedFile?.fileSize ?? 0,
       notes: optionalString(formData, "notes"),
     },
   });
@@ -238,12 +243,24 @@ export async function createDocument(formData: FormData) {
 
 export async function updateDocument(formData: FormData) {
   const id = idFrom(formData);
+  const existingDocument = await getPrisma().document.findUniqueOrThrow({
+    where: { id },
+  });
+  const uploadedFile = await storeDocumentUpload(formData.get("file"));
+
+  if (uploadedFile) {
+    await deleteStoredDocument(existingDocument.fileRef);
+  }
+
   const document = await getPrisma().document.update({
     where: { id },
     data: {
       name: requiredString(formData, "name"),
       category: requiredString(formData, "category"),
-      fileRef: optionalString(formData, "fileRef"),
+      fileRef: uploadedFile?.fileRef ?? optionalString(formData, "fileRef"),
+      fileName: uploadedFile?.fileName ?? existingDocument.fileName,
+      mimeType: uploadedFile?.mimeType ?? existingDocument.mimeType,
+      fileSize: uploadedFile?.fileSize ?? existingDocument.fileSize,
       notes: optionalString(formData, "notes"),
     },
   });
@@ -253,7 +270,8 @@ export async function updateDocument(formData: FormData) {
 
 export async function deleteDocument(formData: FormData) {
   const id = idFrom(formData);
-  await getPrisma().document.delete({ where: { id } });
+  const document = await getPrisma().document.delete({ where: { id } });
+  await deleteStoredDocument(document.fileRef);
   await logActivity("Deleted a document.", "Document", id);
   refresh("#documents");
 }

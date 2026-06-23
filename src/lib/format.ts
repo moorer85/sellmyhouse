@@ -34,3 +34,12 @@ export function centsFromDollars(value: FormDataEntryValue | null) {
 export function dollarsFromCents(cents: number | null | undefined) {
   return ((cents ?? 0) / 100).toString();
 }
+
+export function formatFileSize(bytes: number | null | undefined) {
+  const size = bytes ?? 0;
+  if (size <= 0) return "No file size";
+  const units = ["B", "KB", "MB", "GB"];
+  const unitIndex = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1);
+  const value = size / 1024 ** unitIndex;
+  return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+}
