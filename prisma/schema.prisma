@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+  id                Int      @id @default(autoincrement())
+  address           String
+  city              String
+  state             String
+  zip               String
+  beds              Int
+  baths             Float
+  squareFeet        Int
+  yearBuilt         Int
+  listPriceCents    Int
+  mortgagePayoffCents Int?
+  targetCloseDate   DateTime?
+  valuationNotes    String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Task {
+  id          Int          @id @default(autoincrement())
+  title       String
+  category    String
+  priority    String       @default("medium")
+  dueDate     DateTime?
+  completed   Boolean      @default(false)
+  notes       String       @default("")
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Improvement {
+  id          Int      @id @default(autoincrement())
+  title       String
+  vendor      String   @default("")
+  costCents   Int      @default(0)
+  completedAt DateTime?
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Showing {
+  id          Int      @id @default(autoincrement())
+  buyerName   String
+  agentName   String   @default("")
+  scheduledAt DateTime
+  feedback    String   @default("")
+  followUp    String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Offer {
+  id                 Int         @id @default(autoincrement())
+  buyerName          String
+  amountCents        Int
+  financingType      String
+  contingencies      String      @default("")
+  closeDate          DateTime?
+  status             String      @default("received")
+  notes              String      @default("")
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+}
+
+model Document {
+  id          Int      @id @default(autoincrement())
+  name        String
+  category    String
+  fileRef     String   @default("")
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          Int      @id @default(autoincrement())
+  message     String
+  entityType  String
+  entityId    Int?
+  createdAt   DateTime @default(now())
+}
