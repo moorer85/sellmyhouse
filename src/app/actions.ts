@@ -12,7 +12,7 @@ import {
   requiredString,
 } from "@/lib/forms";
 import { getPrisma } from "@/lib/prisma";
-import { deleteStoredDocument, storeDocumentUpload } from "@/lib/uploads";
+import { deleteStoredDocument, storedDocumentFromForm } from "@/lib/uploads";
 
 const priorities = new Set(["low", "medium", "high"]);
 const offerStatuses = new Set([
@@ -225,7 +225,7 @@ export async function deleteOffer(formData: FormData) {
 }
 
 export async function createDocument(formData: FormData) {
-  const uploadedFile = await storeDocumentUpload(formData.get("file"));
+  const uploadedFile = storedDocumentFromForm(formData);
   const document = await getPrisma().document.create({
     data: {
       name: requiredString(formData, "name"),
@@ -246,7 +246,7 @@ export async function updateDocument(formData: FormData) {
   const existingDocument = await getPrisma().document.findUniqueOrThrow({
     where: { id },
   });
-  const uploadedFile = await storeDocumentUpload(formData.get("file"));
+  const uploadedFile = storedDocumentFromForm(formData);
 
   if (uploadedFile) {
     await deleteStoredDocument(existingDocument.fileRef);

@@ -10,7 +10,6 @@ import {
   Plus,
   Save,
   Trash2,
-  Upload,
   Users,
 } from "lucide-react";
 import {
@@ -31,8 +30,10 @@ import {
   updateShowing,
   updateTask,
 } from "@/app/actions";
+import { DocumentUploadField } from "@/app/document-upload-field";
 import { dollarsFromCents, formatCurrency, formatDate, formatDateTime, formatFileSize } from "@/lib/format";
 import { getPrisma } from "@/lib/prisma";
+import { isBlobDocumentRef } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,10 @@ function dateInputValue(date: Date | null | undefined) {
 
 function dateTimeInputValue(date: Date | null | undefined) {
   return date ? date.toISOString().slice(0, 16) : "";
+}
+
+function documentHref(document: { id: number; fileRef: string }) {
+  return isBlobDocumentRef(document.fileRef) ? `/api/document-download?id=${document.id}` : document.fileRef;
 }
 
 function SubmitButton({ children = "Save" }: { children?: React.ReactNode }) {
@@ -150,23 +155,6 @@ function TextArea({
     <label className={labelClass()}>
       {label}
       <textarea className={`${inputClass()} min-h-24 resize-y`} name={name} defaultValue={defaultValue} />
-    </label>
-  );
-}
-
-function FileInput({ label, name }: { label: string; name: string }) {
-  return (
-    <label className={labelClass()}>
-      {label}
-      <span className="flex min-h-10 w-full items-center gap-2 rounded-md border border-dashed border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-600 transition focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-100">
-        <Upload size={16} aria-hidden="true" />
-        <input
-          className="w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-emerald-800 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white"
-          name={name}
-          type="file"
-          accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.rtf,.jpg,.jpeg,.png,.webp"
-        />
-      </span>
     </label>
   );
 }
@@ -460,7 +448,7 @@ export default async function HomePage() {
           <CreatePanel title="Add Document" action={createDocument}>
             <Field label="Name" name="name" required />
             <SelectField label="Category" name="category" options={documentCategories} defaultValue="Disclosure" />
-            <FileInput label="Upload file" name="file" />
+            <DocumentUploadField label="Upload file" />
             <Field label="External reference" name="fileRef" />
             <TextArea label="Notes" name="notes" />
           </CreatePanel>
@@ -472,7 +460,7 @@ export default async function HomePage() {
                 <div className="mt-3 rounded-md border border-zinc-200 bg-stone-50 p-3">
                   {doc.fileRef ? (
                     <a
-                      href={doc.fileRef}
+                      href={documentHref(doc)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"
@@ -494,7 +482,7 @@ export default async function HomePage() {
                 <EditableForm action={updateDocument} deleteAction={deleteDocument} id={doc.id}>
                   <Field label="Name" name="name" defaultValue={doc.name} required />
                   <SelectField label="Category" name="category" options={documentCategories} defaultValue={doc.category} />
-                  <FileInput label="Replace uploaded file" name="file" />
+                  <DocumentUploadField label="Replace uploaded file" />
                   <Field label="External reference" name="fileRef" defaultValue={doc.fileRef} />
                   <TextArea label="Notes" name="notes" defaultValue={doc.notes} />
                 </EditableForm>

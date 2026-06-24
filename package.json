@@ -2,6 +2,9 @@
   "name": "sellmyhouse_app",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,6 +17,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@vercel/blob": "^2.4.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.562.0",
     "next": "16.2.9",
